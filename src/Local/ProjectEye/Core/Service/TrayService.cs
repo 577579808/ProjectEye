@@ -433,10 +433,22 @@ namespace ProjectEye.Core.Service
         /// 设置托盘图标文本
         /// </summary>
         /// <param name="text"></param>
+        //上一次设置的文本，用于避免重复设置导致悬浮提示闪烁
+        private string lastText = null;
+
         public void SetText(string text)
         {
-            notifyIcon.Text = text.Length > 63 ? text.Substring(0, 63) : text;
+            text = text.Length > 63 ? text.Substring(0, 63) : text;
+            //文字没有实际变化时跳过设置：每次修改 notifyIcon.Text 都会让 Windows
+            //销毁并重建悬浮提示框，鼠标在图标上移动时高频调用会造成提示框疯狂闪烁
+            if (text == lastText)
+            {
+                return;
+            }
+            lastText = text;
+            notifyIcon.Text = text;
         }
+
 
         /// <summary>
         /// 显示气泡或通知（在windows7上是任务栏气泡，win10上是系统通知）
