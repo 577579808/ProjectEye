@@ -136,6 +136,14 @@ namespace ProjectEye.Core.Service
         #region Events
         private void NotifyIcon_MouseMove(object sender, System.Windows.Forms.MouseEventArgs e)
         {
+            if (config.options.General.IsTomatoMode)
+            {
+                //番茄时钟模式下悬浮提示由 TomatoService 负责更新，
+                //否则本方法的 SetText 会与 TomatoService 的 SetText 交替写入不同文本，
+                //导致悬浮提示框在两个内容之间高频销毁重建（闪烁）
+                MouseMoveTrayIcon?.Invoke(sender, e);
+                return;
+            }
             if (mainService.IsWorkTimerRun() && !backgroundWorker.IsBusy)
             {
                 double restCT = mainService.GetRestCountdownMinutes();
